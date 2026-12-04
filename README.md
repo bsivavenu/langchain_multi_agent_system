@@ -5,7 +5,9 @@ Two LangChain projects that share one Python environment (`pyproject.toml`, `uv.
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`single_agent_langchain/`](single_agent_langchain) | A single tool-using agent, explored in a notebook | Working demo |
-| [`langchain_multi_agent_research_system/`](langchain_multi_agent_research_system) | A multi-agent research system | Work in progress |
+| [`langchain_multi_agent_research_system/`](langchain_multi_agent_research_system) | A multi-agent research system with a web UI and PDF/Markdown export | Working |
+
+![Multi-agent research system architecture](docs/architecture.svg)
 
 ## Setup
 
@@ -24,6 +26,76 @@ TAVILY_API_KEY=your-tavily-key
 
 `.env` is git-ignored, so your keys are not committed.
 
+## Multi-agent research system (`langchain_multi_agent_research_system/`)
+
+Give it a topic and four stages run in sequence:
+
+| Stage | What it does | Built with |
+| --- | --- | --- |
+| **Search Agent** | Finds recent sources on the topic | `create_agent` + the `web_search` tool (Tavily) |
+| **Reader Agent** | Picks the most relevant URL from the search results and scrapes it | `create_agent` + the `scrape_url` tool (requests + BeautifulSoup) |
+| **Writer** | Drafts a structured report (introduction, key findings, conclusion, sources) from the research | prompt \| LLM \| output parser |
+| **Critic** | Scores the report 1-10 and returns strengths, weaknesses, suggestions and an APPROVE / REVISE verdict | prompt \| LLM \| output parser |
+
+All stages use `gpt-5-nano` (set in `agents.py`).
+
+### Web UI (FastAPI + `index.html`)
+
+![Home screen with starter topics](docs/ui-home.png)
+
+From inside the folder:
+
+```bash
+cd langchain_multi_agent_research_system
+uv run uvicorn server:app --reload
+```
+
+Open <http://localhost:8000>. The page offers:
+
+- **Starter topics** you can click to try it straight away, or type your own.
+- **Live progress** for each of the four stages while they run.
+- **A rendered report** with the critic's score and verdict, plus tabs for the critic review, the raw search results and the scraped page.
+- **Downloads** as a formatted **PDF** or **Markdown**, and a copy button.
+
+![Result view](docs/ui-result.png)
+
+> The result screenshot above uses sample placeholder content to show the layout, not real research output.
+
+The page loads `marked` and `DOMPurify` from a CDN to render markdown, so it needs an internet connection. Generated files are kept in temporary folders and downloads stop working after the server restarts.
+
+### Streamlit UI (alternative)
+
+```bash
+cd langchain_multi_agent_research_system
+uv run streamlit run app.py
+```
+
+A simpler interface with the same four stages shown as tabs, plus a Markdown download.
+
+### Command line
+
+```bash
+cd langchain_multi_agent_research_system
+uv run python main.py
+```
+
+Runs the pipeline for the topic set in `main.py` and prints each stage's output.
+
+### Files
+
+| File | Purpose |
+| --- | --- |
+| `tools.py` | The `web_search` and `scrape_url` LangChain tools |
+| `agents.py` | The search and reader agents, and the writer and critic chains |
+| `pipeline.py` | Runs the four stages in order and returns the results (used by `main.py` and the Streamlit app) |
+| `server.py` | FastAPI app: streams stage progress and serves the PDF/Markdown downloads |
+| `static/index.html` | The web UI |
+| `pdf_export.py` | Builds the formatted PDF with ReportLab |
+| `app.py` | The Streamlit UI |
+| `main.py` | Command-line entry point |
+
+`server.py` runs the same four stages as `pipeline.py` step by step so it can report progress to the page. If you change a prompt or stage in one, update the other.
+
 ## Single agent (`single_agent_langchain/`)
 
 `agent_demo.ipynb` walks through building an agent with LangChain:
@@ -36,24 +108,6 @@ TAVILY_API_KEY=your-tavily-key
 
 Open the notebook with the repo's `.venv` as the kernel. `main.py` is only a placeholder.
 
-## Multi-agent research system (`langchain_multi_agent_research_system/`)
-
-Currently implemented:
-
-- `tools.py` defines two LangChain tools:
-  - `web_search(query)` searches the web with Tavily and returns titles, URLs and snippets.
-  - `scrape_url(url)` fetches a page and returns its text, using `requests` and BeautifulSoup.
-- `main.py` is a small script that runs the tools and prints the result with `rich`.
-
-`agents.py`, `pipeline.py` and `app.py` are empty and will hold the agents, the orchestration between them and the app entry point.
-
-Run the tool test from inside the folder:
-
-```bash
-cd langchain_multi_agent_research_system
-uv run python main.py
-```
-
 ## Tech stack
 
-LangChain, `langchain-openai`, `langchain-tavily`, Tavily, BeautifulSoup, Rich.
+LangChain, `langchain-openai`, `langchain-tavily`, Tavily, BeautifulSoup, FastAPI, Uvicorn, Streamlit, ReportLab, Rich.

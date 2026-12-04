@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f3ff"/><stop offset="1" stop-color="#ecfbff"/>
+    </linearGradient>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b4bf0"/><stop offset="1" stop-color="#0891b2"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b4bf0"/>
+    </marker>
+  </defs>
+  <rect width="960" height="340" rx="22" fill="url(#bg)" stroke="#dcdcf5"/>
+
+  <text x="480" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="url(#grad)">Multi-Agent Research System</text>
+  <text x="480" y="68" text-anchor="middle" font-size="13" fill="#6b7098">Search → Reader → Writer → Critic</text>
+
+  <!-- stage boxes -->
+  <g font-size="15" font-weight="700" fill="#1b1e3a">
+    <rect x="30"  y="105" width="150" height="86" rx="14" fill="#fff" stroke="#c9c6f7"/>
+    <text x="105" y="140" text-anchor="middle">Your topic</text>
+    <text x="105" y="162" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">typed or picked</text>
+
+    <rect x="215" y="105" width="150" height="86" rx="14" fill="#fff" stroke="#5b4bf0" stroke-width="2"/>
+    <text x="290" y="135" text-anchor="middle">🔍 Search Agent</text>
+    <text x="290" y="157" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">tool: web_search</text>
+    <text x="290" y="175" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">(Tavily)</text>
+
+    <rect x="400" y="105" width="150" height="86" rx="14" fill="#fff" stroke="#5b4bf0" stroke-width="2"/>
+    <text x="475" y="135" text-anchor="middle">🌐 Reader Agent</text>
+    <text x="475" y="157" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">tool: scrape_url</text>
+    <text x="475" y="175" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">(requests + BS4)</text>
+
+    <rect x="585" y="105" width="150" height="86" rx="14" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+    <text x="660" y="135" text-anchor="middle">✍️ Writer</text>
+    <text x="660" y="157" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">structured report</text>
+    <text x="660" y="175" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">(prompt | LLM)</text>
+
+    <rect x="770" y="105" width="160" height="86" rx="14" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+    <text x="850" y="135" text-anchor="middle">🧐 Critic</text>
+    <text x="850" y="157" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">score 1-10 +</text>
+    <text x="850" y="175" text-anchor="middle" font-size="12" font-weight="400" fill="#6b7098">APPROVE / REVISE</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#5b4bf0" stroke-width="2.2" fill="none" marker-end="url(#arr)">
+    <line x1="182" y1="148" x2="211" y2="148"/>
+    <line x1="367" y1="148" x2="396" y2="148"/>
+    <line x1="552" y1="148" x2="581" y2="148"/>
+    <line x1="737" y1="148" x2="766" y2="148"/>
+  </g>
+
+  <!-- serving layer -->
+  <rect x="30" y="238" width="900" height="64" rx="14" fill="#fff" stroke="#c9c6f7" stroke-dasharray="5 4"/>
+  <g font-size="13" fill="#1b1e3a" text-anchor="middle">
+    <text x="190" y="263" font-weight="700">FastAPI server</text>
+    <text x="190" y="283" fill="#6b7098" font-size="12">streams stage progress</text>
+    <text x="480" y="263" font-weight="700">index.html</text>
+    <text x="480" y="283" fill="#6b7098" font-size="12">live steps · rendered report</text>
+    <text x="770" y="263" font-weight="700">Downloads</text>
+    <text x="770" y="283" fill="#6b7098" font-size="12">PDF · Markdown</text>
+  </g>
+  <g stroke="#0891b2" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <line x1="305" y1="270" x2="395" y2="270"/>
+    <line x1="570" y1="270" x2="680" y2="270"/>
+  </g>
+  <line x1="105" y1="193" x2="105" y2="236" stroke="#c9c6f7" stroke-width="2" stroke-dasharray="4 4"/>
+  <line x1="850" y1="193" x2="850" y2="236" stroke="#c9c6f7" stroke-width="2" stroke-dasharray="4 4"/>
+</svg>
